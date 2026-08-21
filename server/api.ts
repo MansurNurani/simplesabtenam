@@ -25,6 +25,37 @@ export interface Person {
 
 const STORAGE_KEY = 'registered_names_list';
 
+function normalizeList(rawList: any[]): Person[] {
+  const usedIds = new Set<number>();
+  let maxId = 0;
+
+  return rawList.map((item, index) => {
+    let idNum =
+      typeof item.id === 'number' && !isNaN(item.id) && item.id > 0
+        ? item.id
+        : Number(item.id);
+
+    if (isNaN(idNum) || idNum <= 0 || usedIds.has(idNum)) {
+      idNum = Math.max(maxId + 1, index + 1);
+      while (usedIds.has(idNum)) {
+        idNum++;
+      }
+    }
+
+    usedIds.add(idNum);
+    if (idNum > maxId) {
+      maxId = idNum;
+    }
+
+    return {
+      id: idNum,
+      firstName: String(item.firstName || ''),
+      lastName: String(item.lastName || ''),
+      createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
+    };
+  });
+}
+
 async function getStoredNames(): Promise<Person[]> {
   const data = await redis.get<Person[] | string>(STORAGE_KEY);
   if (!data) return [];
@@ -35,17 +66,7 @@ async function getStoredNames(): Promise<Person[]> {
       ? data
       : [];
 
-  return list.map((item, index) => ({
-    id:
-      typeof item.id === 'number' && !isNaN(item.id)
-        ? item.id
-        : isNaN(Number(item.id))
-        ? index + 1
-        : Number(item.id),
-    firstName: String(item.firstName || ''),
-    lastName: String(item.lastName || ''),
-    createdAt: item.createdAt || Date.now(),
-  }));
+  return normalizeList(list);
 }
 
 async function setStoredNames(names: Person[]): Promise<void> {

@@ -290,9 +290,9 @@ export default function App() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
-                  {filteredNames.map((person) => (
+                  {filteredNames.map((person, index) => (
                     <tr
-                      key={person.id}
+                      key={`person-${person.id}-${person.createdAt || index}-${index}`}
                       className="hover:bg-neutral-50/80 transition-colors"
                     >
                       <td className="py-3 px-4 text-center text-xs font-semibold text-neutral-600">
