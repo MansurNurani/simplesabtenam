@@ -5,7 +5,7 @@ import {
   deletePerson,
   updatePerson,
   Person,
-} from './lib/redis';
+} from './lib/api';
 import {
   UserPlus,
   Trash2,
@@ -28,7 +28,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Inline editing state
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
@@ -78,7 +78,7 @@ export default function App() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: number) => {
     setErrorMessage(null);
     try {
       const updated = await deletePerson(id);
@@ -101,7 +101,7 @@ export default function App() {
     setEditLastName('');
   };
 
-  const handleUpdate = async (id: string) => {
+  const handleUpdate = async (id: number) => {
     const fName = editFirstName.trim();
     const lName = editLastName.trim();
     if (!fName || !lName) return;
@@ -124,7 +124,8 @@ export default function App() {
     if (!searchQuery.trim()) return true;
     const query = searchQuery.trim().toLowerCase();
     const fullName = `${p.firstName} ${p.lastName}`.toLowerCase();
-    return fullName.includes(query);
+    const idStr = String(p.id);
+    return fullName.includes(query) || idStr.includes(query);
   });
 
   return (
@@ -256,7 +257,8 @@ export default function App() {
                 <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                 <input
                   type="text"
-                  placeholder="جستجو در اسامی..."
+                  autoComplete="off"
+                  placeholder="جستجو در اسامی یا شناسه..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pr-9 pl-3 py-1.5 border border-neutral-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-1 focus:ring-neutral-900"
@@ -281,20 +283,20 @@ export default function App() {
               <table className="w-full text-right text-sm">
                 <thead>
                   <tr className="border-b border-neutral-200 bg-neutral-100/70 text-xs font-semibold text-neutral-600">
-                    <th className="py-3 px-4 w-12 text-center">#</th>
+                    <th className="py-3 px-4 w-16 text-center">شناسه (ID)</th>
                     <th className="py-3 px-4">نام</th>
                     <th className="py-3 px-4">نام خانوادگی</th>
                     <th className="py-3 px-4 w-28 text-center">عملیات</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
-                  {filteredNames.map((person, index) => (
+                  {filteredNames.map((person) => (
                     <tr
                       key={person.id}
                       className="hover:bg-neutral-50/80 transition-colors"
                     >
-                      <td className="py-3 px-4 text-center text-xs text-neutral-400">
-                        {index + 1}
+                      <td className="py-3 px-4 text-center text-xs font-semibold text-neutral-600">
+                        {person.id}
                       </td>
 
                       {editingId === person.id ? (
