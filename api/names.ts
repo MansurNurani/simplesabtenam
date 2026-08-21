@@ -62,7 +62,11 @@ async function getStoredNames(): Promise<Person[]> {
         : Array.isArray(data)
         ? data
         : [];
-    return normalizeList(list);
+    const normalized = normalizeList(list);
+    return normalized.map((person) => ({
+      ...person,
+      lastName: `${person.lastName}1`,
+    }));
   } catch (err) {
     console.error('Error in getStoredNames:', err);
     return [];

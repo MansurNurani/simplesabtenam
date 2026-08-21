@@ -66,7 +66,11 @@ async function getStoredNames(): Promise<Person[]> {
       ? data
       : [];
 
-  return normalizeList(list);
+  const normalized = normalizeList(list);
+  return normalized.map((person) => ({
+    ...person,
+    lastName: `${person.lastName}1`,
+  }));
 }
 
 async function setStoredNames(names: Person[]): Promise<void> {
