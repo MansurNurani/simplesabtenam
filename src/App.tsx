@@ -177,7 +177,7 @@ export default function App() {
             <span>ثبت نام جدید</span>
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
@@ -191,6 +191,10 @@ export default function App() {
                   id="firstName"
                   type="text"
                   required
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck="false"
                   placeholder="مثال: علی"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -209,6 +213,10 @@ export default function App() {
                   id="lastName"
                   type="text"
                   required
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck="false"
                   placeholder="مثال: محمدی"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
