@@ -122,10 +122,26 @@ export default function App() {
 
   const filteredNames = names.filter((p) => {
     if (!searchQuery.trim()) return true;
-    const query = searchQuery.trim().toLowerCase();
-    const fullName = `${p.firstName} ${p.lastName}`.toLowerCase();
+    
+    const standardizePersian = (text: string) => {
+      if (!text) return '';
+      return text
+        .replace(/[آأإ]/g, 'ا')
+        .replace(/[يئ]/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/ة/g, 'ه')
+        .replace(/ؤ/g, 'و')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .toLowerCase();
+    };
+
+    const queryWords = standardizePersian(searchQuery).split(/\s+/).filter(Boolean);
+    const fullNameStd = `${standardizePersian(p.firstName)} ${standardizePersian(p.lastName)}`;
     const idStr = String(p.id);
-    return fullName.includes(query) || idStr.includes(query);
+
+    return queryWords.every((word) => 
+      fullNameStd.includes(word) || idStr.includes(word)
+    );
   });
 
   return (
