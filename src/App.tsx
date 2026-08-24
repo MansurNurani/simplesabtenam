@@ -156,7 +156,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-neutral-900 leading-tight">
-                سامانه ثبت اسامی
+                سامانه اسامی
               </h1>
               <p className="text-xs text-neutral-500 mt-0.5">
                 تعداد کل: {names.length} نفر
@@ -356,7 +356,7 @@ export default function App() {
                         </>
                       ) : (
                         <>
-                          <td className="py-3 px-4 font-medium text-neutral-900">
+                          <td className="py-3 px-4 text-neutral-700">
                             {person.firstName}
                           </td>
                           <td className="py-3 px-4 text-neutral-700">
